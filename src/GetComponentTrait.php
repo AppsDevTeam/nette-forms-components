@@ -8,7 +8,12 @@ use Nette\ComponentModel\IComponent;
 trait GetComponentTrait
 {
 	abstract public function getComponent(string $name, bool $throw = true): ?IComponent;
-	
+
+	public function getComponentControl(string $name, bool $throw = true): ?Nette\Forms\Controls\BaseControl
+	{
+		return parent::getComponent($name, $throw);
+	}
+
 	public function getComponentButton(string $name, bool $throw = true): ?Nette\Forms\Controls\Button
 	{
 		return parent::getComponent($name, $throw);
