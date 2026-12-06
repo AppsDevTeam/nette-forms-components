@@ -9,11 +9,6 @@ trait GetComponentTrait
 {
 	abstract public function getComponent(string $name, bool $throw = true): ?IComponent;
 
-	public function getComponentControl(string $name, bool $throw = true): ?Nette\Forms\Controls\BaseControl
-	{
-		return parent::getComponent($name, $throw);
-	}
-
 	public function getComponentButton(string $name, bool $throw = true): ?Nette\Forms\Controls\Button
 	{
 		return parent::getComponent($name, $throw);
@@ -120,6 +115,33 @@ trait GetComponentTrait
 	}
 
 	public function getComponentHiddenField(string $name, bool $throw = true): ?Nette\Forms\Controls\HiddenField
+	{
+		return parent::getComponent($name, $throw);
+	}
+
+	/** addInteger(), addFloat() */
+	public function getComponentNumericInput(string $name, bool $throw = true): ?\ADT\Forms\Controls\NumericInput
+	{
+		return parent::getComponent($name, $throw);
+	}
+
+	/** addDate(), addTime(), addDateTime() of Nette (getComponentDate() is for Vodacek DateInput) */
+	public function getComponentDateTime(string $name, bool $throw = true): ?Nette\Forms\Controls\DateTimeControl
+	{
+		return parent::getComponent($name, $throw);
+	}
+
+	public function getComponentColorPicker(string $name, bool $throw = true): ?Nette\Forms\Controls\ColorPicker
+	{
+		return parent::getComponent($name, $throw);
+	}
+
+	public function getComponentEmailStrict(string $name, bool $throw = true): ?\ADT\EmailStrictInput
+	{
+		return parent::getComponent($name, $throw);
+	}
+
+	public function getComponentPasswordReveal(string $name, bool $throw = true): ?\ADT\Forms\Controls\PasswordRevealInput
 	{
 		return parent::getComponent($name, $throw);
 	}
