@@ -2,9 +2,7 @@
 
 namespace ADT\Forms;
 
-use Nette\Application\UI\Presenter;
 use Nette\Forms\Form;
-use Tracy\Debugger;
 
 trait RecaptchaTrait
 {
@@ -14,27 +12,37 @@ trait RecaptchaTrait
 	/**
 	 * Automatically adds recaptcha input and validator to form on attached
 	 */
-	public function injectRecaptcha()
+	public function injectRecaptcha(): void
 	{
-		$this->setOnAfterInitForm(function (Form $form) {
-			if ($this->recaptchaConfig->enabled) {
-				$form->addHidden('recaptchaToken');
-
-				$form->getElementPrototype()->setAttribute('data-adt-recaptcha', true);
-
-				$form->onValidate[] = function (Form $form) {
-					// if there are any previous errors, validation is unnecessary
-					if ($form->getErrors()) {
-						return;
-					}
-
-					$response = json_decode(file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=" . $this->recaptchaConfig->secretKey . "&response=" . urlencode($form->getValues()['recaptchaToken']) . "&remoteip=" . $_SERVER['REMOTE_ADDR']), true);
-					if (!$response['success'] || $response['score'] < 0.5) {
-						$form->addError($this->recaptchaConfig->errorMessage);
-						Debugger::log('Recaptcha error: ' . print_r($response, true), 'recaptcha');
-					}
-				};
+		$this->setOnAfterInitForm(function (Form $form): void {
+			if (!$this->recaptchaConfig->enabled) {
+				return;
 			}
+
+			$form->addHidden('recaptchaToken');
+			$form->getElementPrototype()->setAttribute('data-adt-recaptcha', true);
+
+			$form->onValidate[] = function (Form $form): void {
+				// if there are any previous errors, validation is unnecessary
+				if ($form->getErrors()) {
+					return;
+				}
+
+				$token = $form->getComponent('recaptchaToken')->getValue();
+				$remoteIp = $_SERVER['REMOTE_ADDR'] ?? null;
+				$verified = $this->createRecaptchaVerifier()->verify(
+					is_string($token) ? $token : null,
+					is_string($remoteIp) ? $remoteIp : null
+				);
+				if (!$verified) {
+					$form->addError($this->recaptchaConfig->errorMessage);
+				}
+			};
 		});
+	}
+
+	protected function createRecaptchaVerifier(): RecaptchaVerifier
+	{
+		return new RecaptchaVerifier($this->recaptchaConfig);
 	}
 }

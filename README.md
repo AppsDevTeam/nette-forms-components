@@ -44,6 +44,17 @@ The eye button is reachable by Tab and has an `aria-label` (`PasswordRevealInput
 
 The behaviour is driven by an inline `<script>` rendered next to the input. Since it is built in PHP outside of Latte, `n:nonce` cannot reach it, so the control reads the nonce from the already sent `Content-Security-Policy` (or `Content-Security-Policy-Report-Only`) header itself and puts it on the element. Without a presenter or without CSP the attribute is simply omitted.
 
+## reCAPTCHA v3 (RecaptchaTrait)
+
+A form class using `ADT\Forms\RecaptchaTrait` gets a hidden `recaptchaToken` input, the `data-adt-recaptcha` attribute on the `<form>` (the JavaScript of the project fills the token from `grecaptcha.execute()`) and a validator that verifies the token at Google. Configuration is the `ADT\Forms\RecaptchaConfig` service:
+
+```neon
+services:
+	- ADT\Forms\RecaptchaConfig(%env.RECAPTCHA_SECRET_KEY%, 'Are you a robot?', enabled: true, minimalScore: 0.5, timeout: 5)
+```
+
+The verification is a POST with the secret in the body (`ADT\Forms\RecaptchaVerifier`), so the secret never appears in a URL, in a PHP warning or in an exception message. A token is accepted when Google confirms it and its score reaches `minimalScore`; a missing token, a rejected one, a response without a score, a failed request or a timeout (`timeout` seconds, 5 by default) add `errorMessage` to the form. The verdict is logged to `recaptcha.log` of Tracy (success, score, action, hostname, error codes) - the token, the secret and the IP are not. A form can replace the verifier by overriding `createRecaptchaVerifier()`.
+
 ## Tests
 
 `composer install && composer tester`
