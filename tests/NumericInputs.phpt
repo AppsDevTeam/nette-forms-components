@@ -97,6 +97,21 @@ final class NumericInputsTest extends TestCase
 		Assert::same(['Please enter a valid number.'], $this->errors(fn(Container $c) => $c->addFloat('value'), 'abc'));
 	}
 
+	/** A redraw handler of a section reads the values without validation. */
+	public function testValueIsNumberWithoutValidation(): void
+	{
+		$form = $this->createForm();
+
+		Assert::same(12, $form->addInteger('count')->setValue('12')->getValue());
+		Assert::same(1.5, $form->addFloat('price')->setValue('1,5')->getValue());
+		Assert::same(2.0, $form->addFloat('amount')->setValue('2')->getValue());
+		Assert::same('abc', $form->addInteger('wrong')->setValue('abc')->getValue());
+		Assert::same('1.5', $form->addInteger('decimal')->setValue('1.5')->getValue());
+		Assert::same('99999999999999999999', $form->addInteger('tooBig')->setValue('99999999999999999999')->getValue());
+		Assert::null($form->addInteger('empty')->setValue('')->getValue());
+		Assert::same(['count' => 12, 'price' => 1.5], array_intersect_key($form->getUntrustedValues('array'), ['count' => 1, 'price' => 1]));
+	}
+
 	public function testRangeIsValidatedWithoutMinMaxAttributes(): void
 	{
 		$factory = fn(Container $c) => $c->addInteger('value')->addRule(Form::Range, null, [1, 100]);
