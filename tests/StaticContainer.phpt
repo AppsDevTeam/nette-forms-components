@@ -58,6 +58,20 @@ final class StaticContainerTest extends TestCase
 		Assert::true($container->isEmpty());
 	}
 
+	/**
+	 * Hidden without a style attribute - CSP with style-src without 'unsafe-inline' would drop it and show the control.
+	 */
+	public function testIsFilledComponentIsHiddenWithoutInlineStyle(): void
+	{
+		$presenter = new class extends \Nette\Application\UI\Presenter {};
+		$presenter['form'] = $form = new \Nette\Application\UI\Form;
+		$form['identity'] = $container = new StaticContainer('identity', fn() => null, 'isFilled');
+
+		$html = (string) $container->getIsFilledComponent()->getControl();
+		Assert::contains(' hidden', $html);
+		Assert::notContains('style=', $html);
+	}
+
 	private function createContainer(): StaticContainer
 	{
 		$form = new Form;

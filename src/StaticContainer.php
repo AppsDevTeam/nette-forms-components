@@ -24,7 +24,7 @@ class StaticContainer extends BaseContainer
 			$factory($this);
 
 			if ($isFilledComponentName) {
-				$this->setIsFilledComponent($this->addText($isFilledComponentName)->setHtmlAttribute('style', 'display: none'));
+				$this->setIsFilledComponent($this->addText($isFilledComponentName)->setHtmlAttribute('hidden', true));
 			}
 		});
 	}
