@@ -32,7 +32,13 @@ trait SectionTrait
 			$lastComponent = $_component;
 			break;
 		}
-		$insertAfter = $this->lastSection?->getOption('insertAfter') !== $lastComponent && ($lastComponent instanceof Container ? $lastComponent->getCurrentGroup() : $lastComponent->getOption('section')) === $this->getCurrentGroup() ? $lastComponent : $this->lastSection;
+		// The previous section is an anchor only if it is a sibling - the last section completed
+		// may lie in another section of the form (e.g. when the new section is the first element
+		// of its section), and buildElements() would not find it there and would drop the section.
+		// Without an anchor the section goes first in its section.
+		$lastSectionAncestors = $this->lastSection?->getAncestorSections() ?? [];
+		$lastSibling = (end($lastSectionAncestors) ?: null) === $this->getCurrentGroup() ? $this->lastSection : null;
+		$insertAfter = $this->lastSection?->getOption('insertAfter') !== $lastComponent && ($lastComponent instanceof Container ? $lastComponent->getCurrentGroup() : $lastComponent->getOption('section')) === $this->getCurrentGroup() ? $lastComponent : $lastSibling;
 		if ($this->getCurrentGroup()) {
 			$section = $this->getCurrentGroup()->addSection($this, $this->getForm()->ancestorGroups, $name);
 		} else {
