@@ -137,10 +137,16 @@ class BootstrapFormRenderer extends Nette\Forms\Rendering\DefaultFormRenderer
 				$el->addHtml($_container);
 			}
 
+			// The description goes under the items, after the errors as with other controls. A block
+			// is needed: the description wrapper is inline and would continue the label line.
+			$descriptionBlock = $description !== '' ? Html::el('div')->setHtml($description) : '';
+
 			if ($control instanceof Nette\Forms\Controls\Checkbox) {
 				$_container->addHtml($this->doRenderErrors($control->getErrors(), true, $control->getHtmlId()));
+				$_container->addHtml($descriptionBlock);
 			} else {
 				$el->addHtml($this->doRenderErrors($control->getErrors(), true, $control->getHtmlId()));
+				$el->addHtml($descriptionBlock);
 			}
 		}
 		elseif ($control instanceof PhoneNumberInput && static::$version === self::VERSION_5) {
