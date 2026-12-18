@@ -277,6 +277,45 @@ final class BootstrapFormRendererTest extends TestCase
 		Assert::notContains('input-group', $html);
 	}
 
+	public function testCheckboxDescriptionIsRenderedUnderCheckbox(): void
+	{
+		[$form, $renderer] = $this->createForm();
+		$form->addCheckbox('agree', 'Souhlasim')
+			->setOption('description', 'Vysvetleni k volbe');
+		BootstrapFormRenderer::makeBootstrap($form);
+
+		$html = (string) $renderer->renderControl($form['agree']);
+
+		// Inside the form-check container, after the label and the errors.
+		Assert::match(
+			'<div class="form-check"><input%A%</label>%A%</div><div> <small class="form-text text-muted">Vysvetleni k volbe</small></div></div>',
+			$html,
+		);
+	}
+
+	public function testCheckboxListDescriptionIsRenderedOnceUnderItems(): void
+	{
+		[$form, $renderer] = $this->createForm();
+		$form->addCheckboxList('days', 'Dny', ['mon' => 'Pondeli', 'tue' => 'Utery'])
+			->setOption('description', 'Vyberte dny');
+
+		$html = (string) $renderer->renderControl($form['days']);
+
+		Assert::same(1, substr_count($html, 'Vyberte dny'));
+		Assert::true(strpos($html, 'Vyberte dny') > strpos($html, 'Utery'));
+	}
+
+	public function testCheckboxWithoutDescriptionHasNoDescriptionBlock(): void
+	{
+		[$form, $renderer] = $this->createForm();
+		$form->addCheckbox('agree', 'Souhlasim');
+
+		$html = (string) $renderer->renderControl($form['agree']);
+
+		Assert::notContains('form-text', $html);
+		Assert::notContains('<div></div>', $html);
+	}
+
 	/** @return array{Form, BootstrapFormRenderer} */
 	private function createForm(): array
 	{
