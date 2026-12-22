@@ -62,11 +62,28 @@ class Form extends Nette\Application\UI\Form
 	 */
 	public function getValidatedValues(string|object|bool|null $returnType = null): object|array
 	{
+		// rules change the value (Float "1,5" => 1.5, URL adds the scheme, addFilter()), so they must run before the values are read
+		$validControls = [];
+		$this->collectValidControls($this, $validControls);
+
 		$allValues = $this->getUntrustedValues($returnType);
-		return $this->filterValidValues($this, $allValues);
+		return $this->filterValidValues($this, $allValues, $validControls);
 	}
 
-	private function filterValidValues(Nette\Forms\Container $container, $values): array|stdClass
+	/** @param array<int, true> $validControls keyed by spl_object_id() */
+	private function collectValidControls(Nette\Forms\Container $container, array &$validControls): void
+	{
+		foreach ($container->getComponents() as $component) {
+			if ($component instanceof Nette\Forms\Container) {
+				$this->collectValidControls($component, $validControls);
+			} elseif ($component instanceof BaseControl && $this->isControlValid($component)) {
+				$validControls[spl_object_id($component)] = true;
+			}
+		}
+	}
+
+	/** @param array<int, true> $validControls keyed by spl_object_id() */
+	private function filterValidValues(Nette\Forms\Container $container, $values, array $validControls): array|stdClass
 	{
 		$result = is_array($values) ? [] : new stdClass;
 		$isArray = is_array($values);
@@ -89,7 +106,7 @@ class Form extends Nette\Application\UI\Form
 
 			if ($component instanceof Nette\Forms\Container) {
 				// Rekurzivně filtruj vnořený kontejner
-				$filtered = $this->filterValidValues($component, $value);
+				$filtered = $this->filterValidValues($component, $value, $validControls);
 				if (is_array($result)) {
 					$result[$name] = $filtered;
 				} else {
@@ -97,7 +114,7 @@ class Form extends Nette\Application\UI\Form
 				}
 			} elseif ($component instanceof BaseControl) {
 				// Zkontroluj, jestli je control validní
-				if ($this->isControlValid($component)) {
+				if (isset($validControls[spl_object_id($component)])) {
 					if (is_array($result)) {
 						$result[$name] = $value;
 					} else {
